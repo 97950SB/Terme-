@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111426">
+<title>Das Observatorium der Terme · Escape Room</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#101321;
+  --panel:#1c2034;
+  --panel2:#242941;
+  --ink:#f3f0ff;
+  --muted:#c0bfd4;
+  --gold:#f3cc77;
+  --gold2:#ffe6a2;
+  --violet:#a897ef;
+  --success:#9ee0b5;
+  --danger:#ffaaa8;
+  --line:#454968;
+  --focus:#fff1ae;
+}
+* { box-sizing:border-box }
+html { scroll-behavior:smooth }
+body {
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 8%,#39345d88,transparent 34rem),
+    radial-gradient(ellipse at 85% 40%,#263b5780,transparent 37rem),
+    linear-gradient(160deg,#101321,#17182a 55%,#111827);
+}
+button,input { font:inherit }
+button { cursor:pointer }
+button:focus-visible,input:focus-visible {
+  outline:3px solid var(--focus); outline-offset:3px;
+}
+button:disabled { cursor:default; opacity:.8 }
+[hidden] { display:none!important }
+a { color:#c5b8ff }
+.shell { max-width:1100px; margin:auto; padding:20px }
+.topbar {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  gap:14px; margin-bottom:16px;
+}
+.brand { display:flex; align-items:center; gap:12px }
+.brand-mark {
+  width:46px;height:46px;border:1px solid #7a719a;border-radius:50%;
+  display:grid;place-items:center;color:var(--gold);font-size:1.5rem;
+  background:#252641;box-shadow:0 0 22px #b5a2ff28;
+}
+h1 { margin:0 0 5px; font-size:clamp(1.35rem,3vw,2rem); line-height:1.2 }
+h2 { margin:0 0 8px; font-size:1.3rem }
+h3 { margin:0 0 6px; font-size:1rem }
+p { line-height:1.6 }
+.subtitle { margin:0;color:var(--muted);font-size:.93rem }
+.controls { display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end }
+.control,.secondary,.primary,.hint-button {
+  min-height:42px; padding:9px 13px; border-radius:10px;
+  border:1px solid #666987; background:#22263b; color:var(--ink);
+  font-weight:650;
+}
+.control:hover,.secondary:hover,.hint-button:hover { background:#303550 }
+.primary {
+  border:1px solid #ffe0a0; background:#b7893c; color:#171321;
+  font-weight:800; box-shadow:0 5px 20px #d09a3b27;
+}
+.primary:hover { background:#d0a556 }
+.card {
+  border:1px solid #444964; border-radius:17px; padding:19px;
+  background:linear-gradient(145deg,#20243aee,#191d30f4);
+  box-shadow:0 12px 35px #090b171c;
+}
+.intro {
+  overflow:hidden; position:relative; min-height:480px;
+  display:grid; grid-template-columns:1.05fr .95fr; align-items:center; gap:20px;
+}
+.intro-copy { position:relative;z-index:1 }
+.kicker {
+  display:inline-block; padding:5px 10px; border-radius:99px;
+  border:1px solid #796d9c; color:var(--gold2); background:#25233cbf;
+  text-transform:uppercase; letter-spacing:.12em; font-size:.77rem;font-weight:750;
+}
+.intro h2 { max-width:620px;font-size:clamp(2rem,5vw,3.45rem);line-height:1.07;margin:17px 0 13px }
+.intro-copy p { max-width:590px;color:#dedbed }
+.intro-illustration { width:100%; max-height:370px; filter:drop-shadow(0 0 25px #9a86f130) }
+.start-row { display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px }
+.small-note { color:var(--muted);font-size:.86rem }
+.intro-foot { grid-column:1/-1;color:var(--muted);font-size:.86rem;margin:0 }
+.story {
+  margin:12px 0; padding:12px 15px; border-left:3px solid var(--gold);
+  border-radius:0 10px 10px 0; background:#25233c; color:#ebe5fa;
+}
+.hud {
+  display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:10px; align-items:center;
+  margin:12px 0;
+}
+.hud-item { min-height:58px;display:flex;align-items:center;gap:11px;padding:11px 13px }
+.hud-icon { font-size:1.2rem }
+.hud strong { color:var(--gold2) }
+.progress-wrap { min-width:100px; flex:1 }
+progress { width:100%;height:12px;accent-color:#e4bd68 }
+.hud-label { font-size:.81rem;color:var(--muted) }
+.room-head {
+  display:flex;gap:16px;align-items:center;margin-bottom:16px;
+}
+.room-art {
+  width:92px;height:92px;flex:none;display:grid;place-items:center;
+  border-radius:19px;border:1px solid #625a7d;
+  background:radial-gradient(circle at 35% 28%,#544875,#262a43 68%);
+}
+.room-art svg { width:75px;height:75px }
+.room-meta { color:var(--muted);font-size:.88rem;margin:0 }
+.room-title { margin:0 0 5px;font-size:clamp(1.3rem,3vw,1.8rem) }
+.challenge-list { display:grid;gap:14px }
+.challenge {
+  padding:15px;border:1px solid #464b68;border-radius:13px;
+  background:#15192a;
+}
+.challenge p { margin:4px 0 10px }
+.challenge-number {
+  color:var(--gold);font-size:.8rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;
+}
+.math {
+  display:inline-block;padding:2px 7px;border-radius:6px;
+  background:#292d45;color:#fff1c4;font-family:Georgia,"Times New Roman",serif;
+  font-size:1.08rem;letter-spacing:.02em;
+}
+.answer-row { display:flex;gap:9px;align-items:center;flex-wrap:wrap }
+.answer-row input {
+  width:min(100%,560px);min-height:46px;padding:10px 12px;
+  border:1px solid #6b6f8c;border-radius:9px;background:#101423;color:var(--ink);
+}
+.answer-row input::placeholder { color:#a5a5bb }
+.feedback { min-height:25px;margin:10px 0 0;font-weight:700 }
+.feedback.ok { color:var(--success) }
+.feedback.bad { color:var(--danger) }
+.hint-area { margin-top:9px }
+.hint-text {
+  color:#e6d7a9;padding:9px 12px;border-radius:9px;
+  background:#393326;border:1px solid #6b5e3d;
+}
+.room-actions { display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px }
+.room-result { color:var(--success);font-weight:700 }
+.room-nav { display:flex;justify-content:space-between;align-items:center;gap:8px;margin:15px 0 }
+.room-tabs { display:flex;flex-wrap:wrap;gap:7px }
+.room-tab {
+  min-width:40px;min-height:40px;border-radius:50%;
+  border:1px solid #646985;background:#22263b;color:var(--ink);font-weight:750;
+}
+.room-tab.active { border-color:var(--gold);color:#161526;background:var(--gold) }
+.room-tab.done { border-color:#6bb784;color:#b9f0c9 }
+.final-card { text-align:center;padding:28px }
+.final-art { width:min(330px,80%);display:block;margin:0 auto 10px }
+.footer { color:var(--muted);font-size:.84rem;padding:16px 4px }
+.footer p { margin:5px 0 }
+.modal-backdrop {
+  position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+  padding:16px;background:#070916df;backdrop-filter:blur(5px);
+}
+.modal {
+  width:min(700px,100%);max-height:92vh;overflow:auto;
+  border:1px solid #746992;border-radius:18px;padding:20px;
+  background:linear-gradient(145deg,#25263e,#171a2c);
+  box-shadow:0 20px 70px #0009;
+}
+.modal h2 { color:var(--gold2) }
+.modal p,.modal li { color:#ebe7f5;line-height:1.65 }
+.modal-actions { display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap }
+@media(max-width:720px) {
+  .shell { padding:12px }
+  .topbar { align-items:center }
+  .controls { gap:5px }
+  .control { padding:7px 9px;font-size:.84rem }
+  .intro { grid-template-columns:1fr; min-height:0;padding:18px }
+  .intro-illustration { max-height:260px;grid-row:1 }
+  .intro-foot { grid-column:auto }
+  .hud { grid-template-columns:1fr 1fr }
+  .hud-item:first-child { grid-column:1/-1 }
+  .room-art { width:72px;height:72px }
+  .room-art svg { width:60px;height:60px }
+}
+@media(max-width:420px) {
+  .topbar { align-items:flex-start }
+  .brand { gap:8px }
+  .brand-mark { width:39px;height:39px }
+  .controls { flex-direction:column;align-items:stretch }
+  .control { min-height:38px }
+  .room-head { align-items:flex-start;gap:10px }
+  .room-art { width:60px;height:60px }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important;animation:none!important;transition:none!important }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div>
+        <h1>Das Observatorium der Terme</h1>
+        <p class="subtitle">Ein mathematischer Escape Room · 1. Jahrgang der zweijährigen Berufsfachschule</p>
+      </div>
+    </div>
+    <div class="controls" aria-label="Spielsteuerung">
+      <button id="soundButton" class="control" type="button" aria-pressed="true">♫ Ton an</button>
+      <button id="voiceButton" class="control" type="button" aria-pressed="true">◖ Sprecher an</button>
+      <button id="instructionsButton" class="control" type="button">ⓘ Hinweise</button>
+    </div>
+  </header>
+
+  <section id="intro" class="card intro" aria-labelledby="introTitle">
+    <div class="intro-copy">
+      <span class="kicker">Eine Nacht im alten Sternenhaus</span>
+      <h2 id="introTitle">Die Tür öffnet sich nur mit klarem Denken.</h2>
+      <p>Ein Sturm hat das Observatorium verschlossen. Fünf Räume, fünf Zahlensiegel: Nutze Terme, fasse zusammen, multipliziere Summen und knacke die binomischen Formeln, um den Sternenschlüssel zu finden.</p>
+      <p><strong>Deine Mission:</strong> Löse die Rätsel allein oder im Team. Nimm dir Zeit zum Erklären und Vergleichen.</p>
+      <div class="start-row">
+        <button id="startButton" class="primary" type="button">▶ Spiel beginnen</button>
+        <span class="small-note">⏱ Richtwert: etwa 20 Minuten · 5 Räume</span>
+      </div>
+    </div>
+    <svg class="intro-illustration" viewBox="0 0 520 390" role="img" aria-label="Gezeichnetes, geheimnisvolles Observatorium unter einem Sternenhimmel">
+      <defs>
+        <radialGradient id="nebula"><stop stop-color="#8d7ac6" stop-opacity=".5"/><stop offset="1" stop-color="#22213f" stop-opacity="0"/></radialGradient>
+        <linearGradient id="tower" x2="0" y2="1"><stop stop-color="#8580a7"/><stop offset="1" stop-color="#34364e"/></linearGradient>
+        <linearGradient id="door" x2="0" y2="1"><stop stop-color="#704f81"/><stop offset="1" stop-color="#24233d"/></linearGradient>
+      </defs>
+      <ellipse cx="272" cy="192" rx="230" ry="180" fill="url(#nebula)"/>
+      <g fill="#fff1c3">
+        <circle cx="62" cy="63" r="2"/><circle cx="120" cy="103" r="1.7"/><circle cx="204" cy="48" r="2"/>
+        <circle cx="349" cy="73" r="1.6"/><circle cx="444" cy="49" r="2"/><circle cx="481" cy="145" r="1.5"/>
+        <circle cx="386" cy="124" r="1.5"/><circle cx="89" cy="172" r="1.4"/><circle cx="299" cy="34" r="1.5"/>
+      </g>
+      <path d="M65 322H458" stroke="#8f8aa7" stroke-width="3"/>
+      <path d="M138 320V190Q138 142 187 142H334Q383 142 383 190V320Z" fill="url(#tower)" stroke="#aaa2c4" stroke-width="3"/>
+      <path d="M123 183Q260 96 398 183L382 198Q260 132 139 198Z" fill="#4b4c68" stroke="#b3a9c9" stroke-width="3"/>
+      <path d="M175 320V250Q175 209 215 209H306Q346 209 346 250V320Z" fill="url(#door)" stroke="#c6a96d" stroke-width="3"/>
+      <path d="M202 320V257Q202 230 230 230H291Q319 230 319 257V320Z" fill="#171a2e" stroke="#907b9f" stroke-width="2"/>
+      <circle cx="286" cy="276" r="4" fill="#f4d48c"/>
+      <path d="M255 176V149M242 162H268" stroke="#f0d995" stroke-width="3"/>
+      <circle cx="255" cy="162" r="12" fill="none" stroke="#f0d995" stroke-width="2"/>
+      <path d="M88 320V248L111 221L134 248V320M386 320V248L409 221L432 248V320" fill="#34364e" stroke="#9791ac" stroke-width="2"/>
+      <path d="M92 250H130M390 250H428" stroke="#c0b1d6" stroke-width="3"/>
+      <path d="M435 102l6 12 13 2-10 9 2 13-11-7-11 7 2-13-10-9 13-2z" fill="#efd58c"/>
+      <text x="260" y="365" fill="#dbd3ee" font-size="14" font-family="system-ui" text-anchor="middle" letter-spacing="4">OBSERVATORIUM</text>
+    </svg>
+    <p class="intro-foot">Inhalte: Terme beschreiben und berechnen · Variablen und Potenzen · Rechengesetze · Summen multiplizieren · Ausklammern · Binomische Formeln</p>
+  </section>
+
+  <section id="game" hidden aria-label="Escape-Room-Spiel">
+    <div id="story" class="story" role="status" aria-live="polite"></div>
+    <div class="hud" aria-label="Spielstand">
+      <div class="card hud-item">
+        <span class="hud-icon" aria-hidden="true">⏳</span>
+        <div class="progress-wrap">
+          <div class="hud-label">Verstrichene Spielzeit</div>
+          <strong id="timer">00:00</strong>
+          <progress id="timeProgress" max="1200" value="0" aria-label="Verstrichene Zeit von 20 Minuten"></progress>
+        </div>
+      </div>
+      <div class="card hud-item">
+        <span class="hud-icon" aria-hidden="true">🔐</span>
+        <div><div class="hud-label">Entsperrte Räume</div><strong id="roomProgress">0 von 5</strong></div>
+      </div>
+      <div class="card hud-item">
+        <span class="hud-icon" aria-hidden="true">✧</span>
+        <div><div class="hud-label">Erhaltene Siegel</div><strong id="seals">0</strong></div>
+      </div>
+    </div>
+
+    <nav class="room-nav" aria-label="Raumnavigation">
+      <div id="roomTabs" class="room-tabs"></div>
+      <span id="roomCounter" class="small-note"></span>
+    </nav>
+
+    <section id="roomPanel" class="card" aria-labelledby="roomTitle">
+      <div class="room-head">
+        <div id="roomArt" class="room-art" aria-hidden="true"></div>
+        <div>
+          <p id="roomMeta" class="room-meta"></p>
+          <h2 id="roomTitle" class="room-title"></h2>
+          <p id="roomStory" class="room-meta"></p>
+        </div>
+      </div>
+      <div id="challenges" class="challenge-list"></div>
+      <div class="room-actions">
+        <button id="checkRoom" class="primary" type="button">🔒 Siegel prüfen</button>
+        <button id="hintButton" class="hint-button" type="button">💡 Hinweis anzeigen</button>
+        <span id="roomResult" class="room-result" role="status" aria-live="polite"></span>
+      </div>
+      <div id="hintArea" class="hint-area" hidden></div>
+    </section>
+    <footer class="footer">
+      <p>💡 Arbeitet gemeinsam: Erklärt euch, welche Rechenschritte ihr nutzt. Ein Hinweis ist kein Fehlversuch.</p>
+      <p>Spielinhalte passend zu BPE 1, BPE 1.1 und BPE 1.2 des beigefügten Bildungsplans. Potenzgesetze zu negativen oder rationalen Exponenten sind nicht Teil der Rätsel.</p>
+    </footer>
+  </section>
+
+  <section id="ending" class="card final-card" hidden aria-labelledby="endTitle">
+    <svg class="final-art" viewBox="0 0 300 190" role="img" aria-label="Ein leuchtender goldener Schlüssel und ein geöffnetes Sternentor">
+      <defs><radialGradient id="glow"><stop stop-color="#ffedb0" stop-opacity=".85"/><stop offset="1" stop-color="#ad7de0" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="150" cy="94" rx="130" ry="85" fill="url(#glow)"/>
+      <path d="M102 153V91a48 48 0 0 1 96 0v62" fill="none" stroke="#e8cc83" stroke-width="7"/>
+      <path d="M116 153V92a34 34 0 0 1 68 0v61" fill="#232440" stroke="#b6a1e0" stroke-width="3"/>
+      <circle cx="150" cy="90" r="10" fill="#f5d67f"/>
+      <path d="M150 100v31m0-8h13m-13-8h9" stroke="#f5d67f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M49 53l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1zM239 45l3 7 8 1-6 5 1 8-6-4-7 4 2-8-6-5 8-1z" fill="#fff0b5"/>
+      <text x="150" y="180" fill="#eee0b5" font-size="12" font-family="system-ui" text-anchor="middle" letter-spacing="3">DER SCHLÜSSEL IST DEINER</text>
+    </svg>
+    <h2 id="endTitle">Das Sternentor ist offen!</h2>
+    <p id="endText"></p>
+    <p id="endTime"></p>
+    <button id="playAgain" class="primary" type="button">↻ Neue Runde</button>
+  </section>
+</div>
+
+<div id="instructionsModal" class="modal-backdrop" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">Deine Mission</h2>
+    <p>Im Observatorium warten fünf versiegelte Räume. Löse in jedem Raum alle Aufgaben und drücke anschließend <strong>„Siegel prüfen“</strong>. Bei einer falschen Eingabe kannst du es erneut versuchen – es gibt keine Strafpunkte.</p>
+    <ul>
+      <li>Schreibe Terme möglichst ohne Leerzeichen; zum Beispiel <code>x^2</code> für „x hoch 2“.</li>
+      <li>Bei gleichartigen Termen dürfen Summanden in anderer Reihenfolge stehen.</li>
+      <li>Für Multiplikation sind sowohl <code>*</code> als auch direktes Aneinanderschreiben erlaubt, wenn die Antwortbeispiele das zulassen.</li>
+      <li>Ein Hinweis hilft beim Denken und kostet keine Punkte.</li>
+      <li>Der Richtwert beträgt vier Minuten pro Raum, insgesamt etwa 20 Minuten.</li>
+    </ul>
+    <p>Die Spielleitung kann die Eingaben im Team besprechen lassen. Über „Neue Runde“ lässt sich das Spiel jederzeit zurücksetzen.</p>
+    <div class="modal-actions"><button id="closeInstructions" class="primary" type="button">Verstanden</button></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+
+// Fünf Räume mit Aufgaben zu BPE 1, 1.1 und 1.2.
+// accepted enthält gleichwertige, bewusst zugelassene Schreibweisen.
+const ROOMS = [
+  {
+    title:"Die Halle der Inschriften",
+    subtitle:"Terme aus einer Situation aufstellen und berechnen",
+    story:"Über der Tür ist ein rechteckiges Sternenfenster eingraviert. Seine Seiten sind x + 1 und y Längeneinheiten lang. Finde einen Term für den Umfang und setze anschließend die Messwerte ein.",
+    icon:"hall",
+    hint:"Ein Rechteck hat jeweils zwei gleich lange Seiten. Addiere alle vier Seiten oder verdopple die Summe aus Länge und Breite.",
+    tasks:[
+      {prompt:"Stelle einen Term für den Umfang auf. Seitenlängen: <span class='math'>x + 1</span> und <span class='math'>y</span>.",placeholder:"Term für den Umfang",accepted:["2*(x+1)+2*y","2*(x+1+y)","2x+2+2y","2y+2x+2","2(x+y+1)"]},
+      {prompt:"Berechne den Umfang für <span class='math'>x = 3</span> und <span class='math'>y = 2</span>.",placeholder:"Zahlenwert des Umfangs",accepted:["14","14 LE","14 längeneinheiten"]}
+    ],
+    reward:"Siegel der Beschreibung"
+  },
+  {
+    title:"Die Kammer der gleichen Zeichen",
+    subtitle:"Gleichartige Terme erkennen und zusammenfassen",
+    story:"In dieser Kammer leuchten nur gleichartige Terme gemeinsam. Fasse jeweils die Terme mit denselben Variablen zusammen.",
+    icon:"symbols",
+    hint:"Addiere oder subtrahiere nur die Koeffizienten gleicher Variablenteile. a-Terme werden mit a-Termen zusammengefasst, xy-Terme mit xy-Termen.",
+    tasks:[
+      {prompt:"Vereinfache: <span class='math'>3a + 2b − 5a + 4b</span>.",placeholder:"Vereinfachter Term",accepted:["-2a+6b","6b-2a"]},
+      {prompt:"Vereinfache: <span class='math'>2xy + 3x − xy + 4x</span>.",placeholder:"Vereinfachter Term",accepted:["xy+7x","7x+xy"]}
+    ],
+    reward:"Siegel der Ordnung"
+  },
+  {
+    title:"Die Galerie der Spiegel",
+    subtitle:"Summen multiplizieren und Faktoren ausklammern",
+    story:"Zwei Spiegel vervielfachen die Ausdrücke. Nutze das Distributivgesetz: Jede Komponente der ersten Klammer wird mit jeder Komponente der zweiten Klammer multipliziert. Danach ziehst du bei der zweiten Aufgabe einen gemeinsamen Faktor heraus.",
+    icon:"mirror",
+    hint:"Bei (x + 3)(x + 2) entstehen vier Produkte. Beim Ausklammern suchst du einen gemeinsamen Faktor aller Summanden.",
+    tasks:[
+      {prompt:"Multipliziere aus und vereinfache: <span class='math'>(x + 3)(x + 2)</span>.",placeholder:"Ausmultiplizierter Term",accepted:["x^2+5x+6","x²+5x+6"]},
+      {prompt:"Klammere den größtmöglichen gemeinsamen Zahlenfaktor aus: <span class='math'>8x + 12</span>.",placeholder:"Ausgeklammerter Term",accepted:["4(2x+3)","4*(2x+3)"]}
+    ],
+    reward:"Siegel der Spiegelung"
+  },
+  {
+    title:"Das Archiv der drei Formeln",
+    subtitle:"Binomische Formeln erkennen und anwenden",
+    story:"Drei Sternenkarten sind in den Rahmen zerlegt. Setze die binomischen Formeln ein und notiere jeweils den vollständig vereinfachten Term.",
+    icon:"archive",
+    hint:"Erinnere dich an: (u + v)² = u² + 2uv + v²; (u − v)² = u² − 2uv + v²; (u − v)(u + v) = u² − v².",
+    tasks:[
+      {prompt:"Vereinfache: <span class='math'>(x + 4)²</span>.",placeholder:"Vereinfachter Term",accepted:["x^2+8x+16","x²+8x+16"]},
+      {prompt:"Vereinfache: <span class='math'>(x − 5)(x + 5)</span>.",placeholder:"Vereinfachter Term",accepted:["x^2-25","x²-25"]}
+    ],
+    reward:"Siegel der Harmonie"
+  },
+  {
+    title:"Das Planetarium der Potenzen",
+    subtitle:"Potenzen als Kurzschreibweise und Terme faktorisieren",
+    story:"Die letzte Tür fragt nach einer Potenz und einem verborgenen Produkt. Schreibe das wiederholte Produkt als Potenz und verwandle die Summe in eine Produktdarstellung.",
+    icon:"planet",
+    hint:"Eine Potenz fasst wiederholte Multiplikation gleicher Faktoren kurz zusammen. Für x · x · x · x zählt die Anzahl der x-Faktoren. Bei der Faktorisierung kann eine binomische Formel rückwärts helfen.",
+    tasks:[
+      {prompt:"Schreibe als Potenz: <span class='math'>x · x · x · x</span>.",placeholder:"Potenzschreibweise",accepted:["x^4","x⁴"]},
+      {prompt:"Faktorisiere: <span class='math'>x² + 6x + 9</span>.",placeholder:"Faktorisiertes Produkt",accepted:["(x+3)^2","(x+3)²","(x+3)*(x+3)"]}
+    ],
+    reward:"Siegel des Sternenschlüssels"
+  }
+];
+
+const ICONS = {
+  hall:`<svg viewBox="0 0 100 100"><path d="M17 82V39L50 15l33 24v43z" fill="#423b5d" stroke="#e7ce8f" stroke-width="3"/><path d="M37 82V56a13 13 0 0 1 26 0v26" fill="#171a2e" stroke="#b8a4d7" stroke-width="3"/><path d="M24 41h52" stroke="#a89cbc" stroke-width="3"/><circle cx="50" cy="34" r="6" fill="#f4d582"/><path d="M50 25v18M41 34h18" stroke="#fff0be" stroke-width="2"/></svg>`,
+  symbols:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#b7a3dc" stroke-width="3"/><path d="M26 37h19M35.5 27v20M57 32l15 15M72 32L57 47M29 68h19M38 59v18" stroke="#f0d48b" stroke-width="4" stroke-linecap="round"/><circle cx="69" cy="68" r="8" fill="none" stroke="#e1b97d" stroke-width="3"/></svg>`,
+  mirror:`<svg viewBox="0 0 100 100"><path d="M50 13 82 50 50 87 18 50z" fill="#354660" stroke="#cfb8f0" stroke-width="3"/><path d="M50 19 73 50 50 81" fill="none" stroke="#e8d7ff" stroke-width="4"/><path d="M32 43h12m-6-6v12M59 61h12" stroke="#ffdf93" stroke-width="3" stroke-linecap="round"/><circle cx="66" cy="39" r="4" fill="#ffdf93"/></svg>`,
+  archive:`<svg viewBox="0 0 100 100"><path d="M22 25h56v60H22z" fill="#4a415e" stroke="#d4c08e" stroke-width="3"/><path d="M17 20h66v12H17z" fill="#79708e" stroke="#e2cf9c" stroke-width="2"/><path d="M34 48h31M34 60h31M34 72h20" stroke="#e5d8f5" stroke-width="3"/><path d="m50 37 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#f4d585"/></svg>`,
+  planet:`<svg viewBox="0 0 100 100"><circle cx="50" cy="51" r="25" fill="#665591" stroke="#e5d095" stroke-width="3"/><ellipse cx="50" cy="51" rx="42" ry="13" fill="none" stroke="#d7c5f0" stroke-width="3" transform="rotate(-20 50 51)"/><circle cx="41" cy="43" r="5" fill="#f3dd9d"/><circle cx="62" cy="59" r="4" fill="#b5d2eb"/><path d="m17 20 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff0b6"/></svg>`
+};
+
+const state = {
+  room:0, completed:new Set(), seconds:0, interval:null,
+  started:false, audioOn:true, voiceOn:true, audioContext:null, droneNodes:[]
+};
+const $ = id => document.getElementById(id);
+
+function normalizeAnswer(value) {
+  return value.toLowerCase()
+    .replace(/[−–—]/g,"-")
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>String("⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)))
+    .replace(/×|·/g,"*")
+    .replace(/,/g,".")
+    .replace(/\s+/g,"")
+    .replace(/längeneinheiten|längeneinheit|le/g,"");
+}
+
+function equivalent(input, accepted) {
+  const given = normalizeAnswer(input);
+  return accepted.some(answer => normalizeAnswer(answer) === given);
+}
+
+function renderTabs() {
+  const nav=$("roomTabs");
+  nav.replaceChildren();
+  ROOMS.forEach((room,index)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="room-tab"+(index===state.room?" active":"")+(state.completed.has(index)?" done":"");
+    button.textContent=state.completed.has(index)?"✓":String(index+1);
+    button.setAttribute("aria-label",`Raum ${index+1}: ${room.title}${state.completed.has(index)?", abgeschlossen":""}`);
+    button.setAttribute("aria-current",index===state.room?"step":"false");
+    button.disabled=!state.completed.has(index)&&index>Math.max(-1,...state.completed);
+    button.addEventListener("click",()=>{state.room=index;renderRoom();});
+    nav.append(button);
+  });
+  $("roomCounter").textContent=`Raum ${state.room+1} von ${ROOMS.length}`;
+}
+
+function renderRoom() {
+  const room=ROOMS[state.room];
+  $("roomTitle").textContent=room.title;
+  $("roomMeta").textContent=`Raum ${state.room+1} · ${room.subtitle}`;
+  $("roomStory").textContent=room.story;
+  $("roomArt").innerHTML=ICONS[room.icon];
+  $("roomResult").textContent=state.completed.has(state.room)?`✦ ${room.reward} erhalten`:"";
+  $("hintArea").hidden=true;
+  $("hintArea").replaceChildren();
+  $("checkRoom").disabled=state.completed.has(state.room);
+  $("hintButton").disabled=state.completed.has(state.room);
+  $("challenges").replaceChildren();
+
+  room.tasks.forEach((task,index)=>{
+    const article=document.createElement("article");
+    article.className="challenge";
+    const label=document.createElement("label");
+    label.htmlFor=`answer-${state.room}-${index}`;
+    label.innerHTML=`<span class="challenge-number">Rätsel ${index+1}</span><br>${task.prompt}`;
+    const row=document.createElement("div");
+    row.className="answer-row";
+    const input=document.createElement("input");
+    input.type="text";input.id=`answer-${state.room}-${index}`;
+    input.autocomplete="off";input.spellcheck=false;
+    input.placeholder=task.placeholder;
+    input.setAttribute("aria-describedby",`feedback-${index}`);
+    const feedback=document.createElement("div");
+    feedback.className="feedback";feedback.id=`feedback-${index}`;
+    feedback.setAttribute("aria-live","polite");
+    row.append(input);
+    article.append(label,row,feedback);
+    $("challenges").append(article);
+  });
+  renderTabs();
+}
+
+function updateHUD() {
+  const mm=String(Math.floor(state.seconds/60)).padStart(2,"0");
+  const ss=String(state.seconds%60).padStart(2,"0");
+  $("timer").textContent=`${mm}:${ss}`;
+  $("timeProgress").value=Math.min(state.seconds,1200);
+  $("roomProgress").textContent=`${state.completed.size} von 5`;
+  $("seals").textContent=String(state.completed.size);
+}
+
+function checkRoom() {
+  if(state.completed.has(state.room)) return;
+  const room=ROOMS[state.room];
+  let allCorrect=true;
+  room.tasks.forEach((task,index)=>{
+    const input=$(`answer-${state.room}-${index}`);
+    const feedback=$(`feedback-${index}`);
+    const correct=equivalent(input.value,task.accepted);
+    feedback.className=`feedback ${correct?"ok":"bad"}`;
+    feedback.textContent=correct?"✓ Genau richtig. Dein Rechenschritt passt.":"Noch nicht ganz. Prüfe die Rechenregeln und versuche es erneut.";
+    if(!correct) allCorrect=false;
+  });
+  if(!allCorrect) {
+    $("roomResult").textContent="Das Siegel bleibt noch geschlossen. Du kannst deine Antworten verbessern.";
+    return;
+  }
+
+  state.completed.add(state.room);
+  $("roomResult").textContent=`✦ ${room.reward} erhalten! Dieser Raum ist geöffnet.`;
+  $("checkRoom").disabled=true;
+  $("hintButton").disabled=true;
+  playChime();
+  renderTabs();
+  updateHUD();
+
+  if(state.completed.size===ROOMS.length) {
+    finishGame();
+    return;
+  }
+  const next=ROOMS.findIndex((_,i)=>!state.completed.has(i));
+  if(next!==-1) {
+    $("story").textContent=`Das ${room.reward} beginnt zu leuchten. Eine verborgene Treppe führt weiter zum nächsten Rätselraum.`;
+    window.setTimeout(()=>{
+      if(state.completed.size<ROOMS.length) {
+        state.room=next;renderRoom();
+        $("roomPanel").scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    },1000);
+  }
+}
+
+function showHint() {
+  const area=$("hintArea");
+  area.replaceChildren();
+  const p=document.createElement("p");
+  p.className="hint-text";
+  p.textContent="💡 "+ROOMS[state.room].hint;
+  area.append(p);
+  area.hidden=false;
+}
+
+function finishGame() {
+  clearInterval(state.interval);
+  state.interval=null;
+  $("game").hidden=true;
+  $("ending").hidden=false;
+  $("endText").textContent=`Alle fünf Siegel sind geöffnet. Du hast Terme aus Situationen gebildet, Werte eingesetzt, gleichartige Terme zusammengefasst und Summen multipliziert oder faktorisiert.`;
+  const mm=String(Math.floor(state.seconds/60)).padStart(2,"0");
+  const ss=String(state.seconds%60).padStart(2,"0");
+  $("endTime").textContent=`Deine Spielzeit: ${mm}:${ss}. Gute Arbeit – du hast die Tür mit mathematischem Denken geöffnet!`;
+  stopDrone();
+  speak("Fantastisch! Alle fünf Siegel sind geöffnet. Du hast das Observatorium gerettet.");
+  $("playAgain").focus();
+}
+
+function startGame() {
+  state.started=true;state.room=0;state.completed.clear();state.seconds=0;
+  $("intro").hidden=true;$("ending").hidden=true;$("game").hidden=false;
+  $("story").textContent="Die Tür schließt sich leise hinter dir. Ein Sternenlicht weist dir den Weg: Beginne in der Halle der Inschriften.";
+  renderRoom();updateHUD();
+  state.interval=setInterval(()=>{state.seconds++;updateHUD();},1000);
+  startDrone();
+  speak("Willkommen im alten Observatorium. Fünf Räume sind verschlossen. Löse die Terme und öffne die Siegel. Du hast ungefähr zwanzig Minuten. Viel Erfolg.");
+  $("roomPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function resetGame() {
+  clearInterval(state.interval);state.interval=null;
+  stopDrone();
+  window.speechSynthesis?.cancel();
+  state.started=false;state.room=0;state.completed.clear();state.seconds=0;
+  $("game").hidden=true;$("ending").hidden=true;$("intro").hidden=false;
+  updateHUD();
+  $("startButton").focus();
+}
+
+$("startButton").addEventListener("click",startGame);
+$("checkRoom").addEventListener("click",checkRoom);
+$("hintButton").addEventListener("click",showHint);
+$("playAgain").addEventListener("click",resetGame);
+
+$("instructionsButton").addEventListener("click",()=>{
+  $("instructionsModal").hidden=false;
+  $("closeInstructions").focus();
+});
+$("closeInstructions").addEventListener("click",()=>{
+  $("instructionsModal").hidden=true;
+  $("instructionsButton").focus();
+});
+$("instructionsModal").addEventListener("click",event=>{
+  if(event.target===$("instructionsModal")) $("instructionsModal").hidden=true;
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && !$("instructionsModal").hidden) {
+    $("instructionsModal").hidden=true;
+    $("instructionsButton").focus();
+  }
+});
+
+// Leise, unaufdringliche, lokal erzeugte sphärische Klangfläche.
+function startDrone() {
+  if(!state.audioOn || state.audioContext) return;
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx) return;
+  try {
+    const ctx=new AudioCtx();
+    state.audioContext=ctx;
+    const master=ctx.createGain();
+    master.gain.value=.035;
+    master.connect(ctx.destination);
+    [55,82.41,110].forEach((frequency,index)=>{
+      const oscillator=ctx.createOscillator();
+      const gain=ctx.createGain();
+      oscillator.type=index===1?"sine":"triangle";
+      oscillator.frequency.value=frequency;
+      gain.gain.value=index===0?.45:index===1?.2:.12;
+      oscillator.connect(gain);gain.connect(master);
+      oscillator.start();
+      state.droneNodes.push(oscillator,gain);
+    });
+    state.droneNodes.push(master);
+  } catch(error) {
+    console.info("Audio wird von diesem Browser nicht unterstützt.",error);
+  }
+}
+function stopDrone() {
+  if(!state.audioContext) return;
+  try {
+    state.droneNodes.forEach(node=>{
+      if(typeof node.stop==="function") node.stop();
+      if(typeof node.disconnect==="function") node.disconnect();
+    });
+    state.audioContext.close();
+  } catch {}
+  state.audioContext=null;state.droneNodes=[];
+}
+function playChime() {
+  if(!state.audioOn||!state.audioContext) return;
+  try {
+    const ctx=state.audioContext;
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type="sine";osc.frequency.setValueAtTime(660,ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(990,ctx.currentTime+.28);
+    gain.gain.setValueAtTime(.001,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.035);
+    gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.55);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start();osc.stop(ctx.currentTime+.58);
+  } catch {}
+}
+function speak(text) {
+  if(!state.voiceOn || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang="de-DE";utterance.rate=.88;utterance.pitch=.84;utterance.volume=.9;
+  const voices=window.speechSynthesis.getVoices();
+  const german=voices.find(v=>v.lang.toLowerCase().startsWith("de"));
+  if(german) utterance.voice=german;
+  window.speechSynthesis.speak(utterance);
+}
+
+$("soundButton").addEventListener("click",()=>{
+  state.audioOn=!state.audioOn;
+  $("soundButton").textContent=state.audioOn?"♫ Ton an":"♫ Ton aus";
+  $("soundButton").setAttribute("aria-pressed",String(state.audioOn));
+  if(state.audioOn&&state.started&&!$("ending").hidden===false) startDrone();
+  if(!state.audioOn) stopDrone();
+});
+$("voiceButton").addEventListener("click",()=>{
+  state.voiceOn=!state.voiceOn;
+  $("voiceButton").textContent=state.voiceOn?"◖ Sprecher an":"◖ Sprecher aus";
+  $("voiceButton").setAttribute("aria-pressed",String(state.voiceOn));
+  if(!state.voiceOn&&"speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+
+// Tab-Tasten und Enter funktionieren für alle Rätsel. Ctrl/Command+Enter prüft den Raum.
+document.addEventListener("keydown",event=>{
+  if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&!$("game").hidden) checkRoom();
+});
+
+updateHUD();
+</script>
+</body>
+</html>
